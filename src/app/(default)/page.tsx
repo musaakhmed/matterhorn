@@ -1,6 +1,6 @@
 import Page, { generateMetadata as localizedMetadata } from '@/app/[locale]/page';
 
-export const revalidate = 900;
+export const revalidate = 1800;
 
 export async function generateMetadata() {
   return localizedMetadata({ params: Promise.resolve({ locale: 'en' }) });

@@ -18,13 +18,12 @@ import {
 } from 'lucide-react';
 import { publicGuides, GuideCategory } from '@/lib/guides';
 import { PLANNING_GUIDE_BADGE, PLANNING_GUIDES } from '@/lib/planning-guides';
-import { fetchMatterhornVisibility } from '@/lib/weather';
 import {
   buildGuidesIndexJsonLd,
   getGuidesIndexFaqItems,
   serializeJsonLd,
 } from '@/lib/schema';
-import LiveVisibilityBanner from '@/components/LiveVisibilityBanner';
+import { ClientLiveHeader } from '@/components/ClientLiveTelemetry';
 import FaqSection from '@/components/FaqSection';
 import { getLocalizedHref, Locale } from '@/lib/i18n/config';
 import { getLocalizedGuideArticle } from '@/lib/i18n/guides';
@@ -67,13 +66,12 @@ const CATEGORY_STYLE: Record<
   },
 };
 
-export default async function GuidesIndexView({
+export default function GuidesIndexView({
   locale = 'en',
 }: {
   locale?: Locale;
 } = {}) {
-  const telemetry = await fetchMatterhornVisibility();
-  const jsonLd = buildGuidesIndexJsonLd(telemetry, locale);
+  const jsonLd = buildGuidesIndexJsonLd(undefined, locale);
   const guidesIndexFaqs = getGuidesIndexFaqItems(locale);
 
   return (
@@ -83,7 +81,7 @@ export default async function GuidesIndexView({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <LiveVisibilityBanner />
+      <ClientLiveHeader />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 sm:space-y-10">
         {/* Breadcrumb */}

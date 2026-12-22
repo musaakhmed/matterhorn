@@ -17,12 +17,14 @@ import {
   TrainFront,
 } from 'lucide-react';
 import { getRelatedGuides } from '@/lib/guides';
-import { fetchMatterhornVisibility } from '@/lib/weather';
 import { buildGuideArticleJsonLd, serializeJsonLd } from '@/lib/schema';
-import LiveVisibilityBanner from '@/components/LiveVisibilityBanner';
+import {
+  ClientGuideContingency,
+  ClientGuideScoreStrip,
+  ClientGuideTrainsCard,
+  ClientLiveHeader,
+} from '@/components/ClientLiveTelemetry';
 import HistoricalTable from '@/components/HistoricalTable';
-import ContingencyCard from '@/components/ContingencyCard';
-import ScenicTrainsCard from '@/components/ScenicTrainsCard';
 import { getLocalizedHref, Locale } from '@/lib/i18n/config';
 import { findLocalizedGuideArticle, getLocalizedGuideArticle } from '@/lib/i18n/guides';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -79,7 +81,7 @@ function renderInlineContent(text: string, locale?: Locale): React.ReactNode {
   return parts;
 }
 
-export default async function GuideArticleView({
+export default function GuideArticleView({
   slug,
   locale = 'en',
 }: {
@@ -98,8 +100,7 @@ export default async function GuideArticleView({
     getLocalizedGuideArticle(g.slug, locale)
   );
 
-  const telemetry = await fetchMatterhornVisibility();
-  const jsonLd = buildGuideArticleJsonLd(guide, telemetry, locale);
+  const jsonLd = buildGuideArticleJsonLd(guide, undefined, locale);
 
   return (
     <>
@@ -108,7 +109,7 @@ export default async function GuideArticleView({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <LiveVisibilityBanner />
+      <ClientLiveHeader />
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
         {/* Breadcrumb Navigation */}
@@ -180,15 +181,7 @@ export default async function GuideArticleView({
 
           {/* Direct Internal Links to Live Tracker & Webcams */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-2 text-xs font-mono text-slate-600 dark:text-slate-400">
-              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              <span className="font-bold text-slate-800 dark:text-slate-200">
-                {dict.common.today}: {dict.navigation.gornergratTitle} {telemetry.viewpoints.gornergrat.currentScore}/10 · {dict.navigation.glacierTitle} {telemetry.viewpoints['glacier-paradise'].currentScore}/10
-              </span>
-            </div>
+            <ClientGuideScoreStrip />
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={getLocalizedHref('/', locale)}
@@ -340,21 +333,9 @@ export default async function GuideArticleView({
         {/* Optional Embedded Interactive Dashboard Widgets */}
         {guide.embeddedWidget === 'historical-table' && <HistoricalTable />}
 
-        {guide.embeddedWidget === 'contingency-plans' && (
-          <ContingencyCard
-            currentScore={telemetry.viewpoints.gornergrat.currentScore}
-            morningScore={telemetry.viewpoints.gornergrat.today.morning.score}
-            afternoonScore={telemetry.viewpoints.gornergrat.today.afternoon.score}
-            viewpointLabel={telemetry.viewpoints.gornergrat.viewpoint.shortLabel}
-            alwaysVisible
-          />
-        )}
+        {guide.embeddedWidget === 'contingency-plans' && <ClientGuideContingency />}
 
-        {guide.embeddedWidget === 'trains-comparison' && (
-          <div className="my-2">
-            <ScenicTrainsCard initialData={telemetry} />
-          </div>
-        )}
+        {guide.embeddedWidget === 'trains-comparison' && <ClientGuideTrainsCard />}
 
         {guide.embeddedWidget === 'scoring-formula' && (
           <section

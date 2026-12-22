@@ -42,9 +42,6 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
-  experimental: {
-    inlineCss: true,
-  },
   async headers() {
     return [
       {

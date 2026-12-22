@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { fetchMatterhornVisibility } from '@/lib/weather';
 import { BadgeColor, VisibilityStatus } from '@/lib/types';
 
-export const revalidate = 900;
-
 function escapeXml(unsafe: string): string {
   return unsafe
     .replace(/&/g, '&amp;')
@@ -97,7 +95,7 @@ export async function GET(request: NextRequest) {
     rawLang === 'de' || rawLang === 'fr' ? rawLang : 'en';
   const partner = (sp.get('partner') || '').trim().slice(0, 36);
 
-  const data = await fetchMatterhornVisibility();
+  const data = await fetchMatterhornVisibility(1800);
   const gornergrat = data.viewpoints.gornergrat;
   const glacier = data.viewpoints['glacier-paradise'];
   const primary =
@@ -170,7 +168,7 @@ export async function GET(request: NextRequest) {
     headers: {
       'Content-Type': 'image/svg+xml; charset=utf-8',
       'Access-Control-Allow-Origin': '*',
-      'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=300',
+      'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=600',
     },
   });
 }

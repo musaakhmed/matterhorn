@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { getAlternateUrls } from '@/lib/i18n/config';
 import ViewpointsIndexView from '@/components/ViewpointsIndexView';
 
-export const revalidate = 900; // Revalidate every 15 minutes
+export const revalidate = 3600; // Revalidate every 60 minutes
 
 export const metadata: Metadata = {
   title: 'Matterhorn Viewpoints Live Visibility | Zermatt Cams',

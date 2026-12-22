@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { VisibilityApiResponse } from '@/lib/types';
 import { LOCALES, LOCALE_METAS } from '@/lib/i18n/config';
+import { useLiveVisibility } from '@/components/ClientLiveTelemetry';
 import PartnerWidgetCard, {
   WidgetLangOption,
   WidgetLayoutOption,
@@ -28,7 +29,7 @@ import PartnerWidgetCard, {
 } from './PartnerWidgetCard';
 
 interface WidgetBuilderClientProps {
-  initialData: VisibilityApiResponse;
+  initialData?: VisibilityApiResponse;
 }
 
 type EmbedTabId = 'script' | 'iframe' | 'svg' | 'json';
@@ -44,6 +45,7 @@ const PARTNER_PRESETS = [
 export default function WidgetBuilderClient({
   initialData,
 }: WidgetBuilderClientProps) {
+  const liveData = useLiveVisibility(initialData);
   const [layout, setLayout] = useState<WidgetLayoutOption>('card');
   const [viewpoint, setViewpoint] = useState<WidgetViewpointOption>('both');
   const [theme, setTheme] = useState<WidgetThemeOption>('light');
@@ -500,7 +502,9 @@ console.log(\`Today AM: \${gornergrat.today.morning.score}/10 | PM: \${gornergra
                   2. Live Interactive Preview
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Rendered with live Zermatt telemetry ({initialData.swissTimeFormatted})
+                  {liveData
+                    ? `Rendered with live Zermatt telemetry (${liveData.swissTimeFormatted})`
+                    : 'Loading live Zermatt telemetry…'}
                 </p>
               </div>
             </div>
@@ -555,16 +559,20 @@ console.log(\`Today AM: \${gornergrat.today.morning.score}/10 | PM: \${gornergra
             />
 
             <div className="relative z-10 w-full flex items-center justify-center">
-              <PartnerWidgetCard
-                data={initialData}
-                viewpoint={viewpoint}
-                theme={theme}
-                layout={layout}
-                lang={lang}
-                partner={partner}
-                showForecast={showForecast}
-                showMetrics={showMetrics}
-              />
+              {liveData ? (
+                <PartnerWidgetCard
+                  data={liveData}
+                  viewpoint={viewpoint}
+                  theme={theme}
+                  layout={layout}
+                  lang={lang}
+                  partner={partner}
+                  showForecast={showForecast}
+                  showMetrics={showMetrics}
+                />
+              ) : (
+                <div className="w-full max-w-md h-56 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-white/70 dark:bg-slate-900/70 animate-pulse" />
+              )}
             </div>
           </div>
 

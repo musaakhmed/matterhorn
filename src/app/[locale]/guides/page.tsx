@@ -6,8 +6,6 @@ import { LOCALES, DEFAULT_LOCALE, isValidLocale, getAlternateUrls, Locale } from
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { getSeo, openGraphLocale } from '@/lib/i18n/seo';
 
-export const revalidate = 900;
-
 export function generateStaticParams() {
   return LOCALES.filter((l) => l !== DEFAULT_LOCALE).map((locale) => ({ locale }));
 }

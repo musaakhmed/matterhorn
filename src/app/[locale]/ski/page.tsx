@@ -15,7 +15,7 @@ import {
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { getSeo, openGraphLocale } from '@/lib/i18n/seo';
 
-export const revalidate = 900; // Revalidate every 15 minutes
+export const revalidate = 10800; // Revalidate every 3 hours
 
 export function generateStaticParams() {
   return LOCALES.filter((l) => l !== DEFAULT_LOCALE).map((locale) => ({ locale }));
@@ -87,9 +87,9 @@ export default async function LocalizedSkiPage({
   if (!isValidLocale(locale)) notFound();
 
   const [telemetry, snowReport, snowForecast] = await Promise.all([
-    fetchMatterhornVisibility(),
-    fetchResortSnowReport(),
-    fetchSnowForecast(),
+    fetchMatterhornVisibility(10800),
+    fetchResortSnowReport(10800),
+    fetchSnowForecast(10800),
   ]);
   const jsonLd = buildSkiPageJsonLd(telemetry, locale);
 

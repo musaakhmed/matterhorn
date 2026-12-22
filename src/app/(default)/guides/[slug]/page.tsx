@@ -5,7 +5,6 @@ import { GUIDES, getGuideBySlug } from '@/lib/guides';
 import { getAlternateUrls } from '@/lib/i18n/config';
 import GuideArticleView from '@/components/GuideArticleView';
 
-export const revalidate = 900; // Refresh live banner every 15 minutes
 export const dynamicParams = false;
 
 export function generateStaticParams() {

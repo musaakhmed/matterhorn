@@ -9,8 +9,6 @@ import GuideLayout, {
 import { PLANNING_GUIDE_UPDATED, planningGuideMetadata } from '@/lib/planning-guides';
 import { buildStaticGuideJsonLd } from '@/lib/schema';
 
-export const revalidate = 900;
-
 const PATH = '/guides/riffelsee-lake-matterhorn-reflection-guide';
 const TITLE = 'Riffelsee Matterhorn Reflection | Time & Wind';
 const DESCRIPTION =

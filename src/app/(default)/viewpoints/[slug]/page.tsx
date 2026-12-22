@@ -4,7 +4,8 @@ import { getViewpointPageBySlug, VIEWPOINT_PAGES } from '@/lib/viewpoints';
 import { getAlternateUrls } from '@/lib/i18n/config';
 import ViewpointDetailView from '@/components/ViewpointDetailView';
 
-export const revalidate = 900; // Refresh live viewpoint telemetry every 15 minutes
+export const revalidate = 3600; // Refresh live viewpoint telemetry hourly
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return VIEWPOINT_PAGES.map((vp) => ({

@@ -14,7 +14,7 @@ import {
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { getSeo, openGraphLocale } from '@/lib/i18n/seo';
 
-export const revalidate = 900;
+export const revalidate = 10800;
 
 export function generateStaticParams() {
   return LOCALES.filter((l) => l !== DEFAULT_LOCALE).map((locale) => ({ locale }));
@@ -79,7 +79,7 @@ export default async function LocalizedTrainsPage({
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
 
-  const telemetry = await fetchMatterhornVisibility();
+  const telemetry = await fetchMatterhornVisibility(10800);
   const jsonLd = buildTrainsPageJsonLd(telemetry, locale);
 
   return (

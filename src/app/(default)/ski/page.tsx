@@ -6,7 +6,7 @@ import { fetchResortSnowReport, fetchSnowForecast } from '@/lib/snow';
 import { buildSkiPageJsonLd, serializeJsonLd } from '@/lib/schema';
 import SkiDashboardView from '@/components/SkiDashboardView';
 
-export const revalidate = 900; // Revalidate every 15 minutes
+export const revalidate = 3600; // Revalidate hourly
 
 export const metadata: Metadata = {
   title: 'Zermatt Ski Report & Conditions | Lifts, Season & Cervinia',
@@ -70,9 +70,9 @@ export const metadata: Metadata = {
 
 export default async function SkiPage() {
   const [telemetry, snowReport, snowForecast] = await Promise.all([
-    fetchMatterhornVisibility(),
-    fetchResortSnowReport(),
-    fetchSnowForecast(),
+    fetchMatterhornVisibility(3600),
+    fetchResortSnowReport(3600),
+    fetchSnowForecast(3600),
   ]);
   const jsonLd = buildSkiPageJsonLd(telemetry);
 

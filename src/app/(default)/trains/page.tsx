@@ -5,7 +5,7 @@ import { fetchMatterhornVisibility } from '@/lib/weather';
 import { buildTrainsPageJsonLd, serializeJsonLd } from '@/lib/schema';
 import TrainsComparisonView from '@/components/TrainsComparisonView';
 
-export const revalidate = 900; // Revalidate every 15 minutes
+export const revalidate = 3600; // Revalidate hourly
 
 export const metadata: Metadata = {
   title: 'Gornergrat Timetable & Tickets | Glacier Express Price',
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TrainsPage() {
-  const telemetry = await fetchMatterhornVisibility();
+  const telemetry = await fetchMatterhornVisibility(3600);
   const jsonLd = buildTrainsPageJsonLd(telemetry);
 
   return (

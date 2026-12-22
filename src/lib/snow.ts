@@ -26,7 +26,9 @@ interface OpenMeteoDaily {
  * Snow depths published by Zermatt Bergbahnen. Returns null when the page
  * cannot be read, so the UI never substitutes a model depth.
  */
-export async function fetchResortSnowReport(): Promise<ResortSnowReport | null> {
+export async function fetchResortSnowReport(
+  revalidateSeconds = 10800
+): Promise<ResortSnowReport | null> {
   try {
     const res = await fetch(RESORT_REPORT_HTML, {
       headers: {
@@ -34,7 +36,7 @@ export async function fetchResortSnowReport(): Promise<ResortSnowReport | null> 
         'User-Agent':
           'Mozilla/5.0 (compatible; IsTheMatterhornVisible/1.0; +https://isthematterhornvisible.com/ski)',
       },
-      next: { revalidate: 900 },
+      next: { revalidate: revalidateSeconds },
     });
     if (!res.ok) return null;
     const html = await res.text();
@@ -57,7 +59,9 @@ function emptySnowfall(): Record<SnowBandId, number> {
  * Ten-day new snow at three elevations, plus the day's lowest freezing level.
  * Days 8–10 are marked as a trend.
  */
-export async function fetchSnowForecast(): Promise<SnowForecast | null> {
+export async function fetchSnowForecast(
+  revalidateSeconds = 10800
+): Promise<SnowForecast | null> {
   try {
     const responses = await Promise.all(
       SNOW_BANDS.map(async (band) => {
@@ -71,7 +75,7 @@ export async function fetchSnowForecast(): Promise<SnowForecast | null> {
         });
         if (band.id === 'village') params.set('hourly', 'freezing_level_height');
         const res = await fetch(`${OPEN_METEO_FORECAST}?${params}`, {
-          next: { revalidate: 900 },
+          next: { revalidate: revalidateSeconds },
         });
         if (!res.ok) throw new Error(`Open-Meteo forecast ${band.id} ${res.status}`);
         const data = (await res.json()) as OpenMeteoDaily;

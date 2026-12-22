@@ -8,7 +8,7 @@ import { LOCALES, Locale, isValidLocale, DEFAULT_LOCALE, getAlternateUrls } from
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { openGraphLocale } from '@/lib/i18n/seo';
 
-export const revalidate = 900;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return LOCALES.filter((l) => l !== DEFAULT_LOCALE).map((locale) => ({ locale }));
@@ -69,7 +69,9 @@ export default async function LocalizedHomePage({
   }
 
   const locale = rawLocale as Locale;
-  const data = await fetchMatterhornVisibility();
+  const data = await fetchMatterhornVisibility(
+    locale === DEFAULT_LOCALE ? 1800 : 3600
+  );
   const jsonLd = buildHomePageJsonLd(data, locale);
   const dashboardFaqs = getDashboardFaqs(data, locale);
 

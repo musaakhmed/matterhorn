@@ -52,10 +52,12 @@ function ViewpointIcon({ slug }: { slug: ViewpointPageSlug }) {
 
 export default async function ViewpointsIndexView({
   locale = 'en',
+  revalidateSeconds = 3600,
 }: {
   locale?: Locale;
+  revalidateSeconds?: number;
 } = {}) {
-  const telemetry = await fetchMatterhornVisibility();
+  const telemetry = await fetchMatterhornVisibility(revalidateSeconds);
   const jsonLd = buildViewpointsIndexJsonLd(telemetry, locale);
   const reflectionStatus = evaluateLakeReflectionConditions(
     telemetry.viewpoints.gornergrat
@@ -68,7 +70,7 @@ export default async function ViewpointsIndexView({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <LiveVisibilityBanner />
+      <LiveVisibilityBanner telemetry={telemetry} />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 sm:space-y-10">
         {/* Breadcrumb */}

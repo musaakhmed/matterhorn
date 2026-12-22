@@ -16,21 +16,18 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react';
-import { fetchMatterhornVisibility } from '@/lib/weather';
 import {
   buildWidgetPageJsonLd,
   serializeJsonLd,
 } from '@/lib/schema';
 import { getAlternateUrls, Locale } from '@/lib/i18n/config';
 import { getWidgetFaqs } from '@/lib/i18n/seo';
-import LiveVisibilityBanner from '@/components/LiveVisibilityBanner';
+import { ClientLiveHeader } from '@/components/ClientLiveTelemetry';
 import WidgetBuilderClient from '@/components/WidgetBuilderClient';
 import FaqSection from '@/components/FaqSection';
 import Footer from '@/components/Footer';
 import FramedPhoto from '@/components/FramedPhoto';
 import { PLACE_PHOTOS } from '@/lib/place-photos';
-
-export const revalidate = 900; // Refresh live telemetry every 15 minutes
 
 export const metadata: Metadata = {
   title: 'Matterhorn Live Widget | Free Embed for Websites',
@@ -104,13 +101,12 @@ const CMS_PLATFORMS = [
   },
 ];
 
-export default async function PartnerWidgetPage({
+export default function PartnerWidgetPage({
   locale = 'en',
 }: {
   locale?: Locale;
 } = {}) {
-  const telemetry = await fetchMatterhornVisibility();
-  const jsonLd = buildWidgetPageJsonLd(telemetry, locale);
+  const jsonLd = buildWidgetPageJsonLd(undefined, locale);
   const faqs = getWidgetFaqs(locale);
 
   return (
@@ -120,7 +116,7 @@ export default async function PartnerWidgetPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <LiveVisibilityBanner />
+      <ClientLiveHeader />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 sm:space-y-10">
         {/* Breadcrumb Navigation */}
@@ -206,7 +202,7 @@ export default async function PartnerWidgetPage({
         </section>
 
         {/* Interactive Widget Configurator & Live Code Studio */}
-        <WidgetBuilderClient initialData={telemetry} />
+        <WidgetBuilderClient />
 
         {/* Built for Zermatt Hospitality Use-Case Grid */}
         <section

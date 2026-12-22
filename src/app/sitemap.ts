@@ -3,7 +3,8 @@ import { publicGuides } from '@/lib/guides';
 import { PLANNING_GUIDE_UPDATED, PLANNING_GUIDES } from '@/lib/planning-guides';
 import { VIEWPOINT_PAGES } from '@/lib/viewpoints';
 import { LOCALES, DEFAULT_LOCALE, getAlternateUrls } from '@/lib/i18n/config';
-import { fetchMatterhornVisibility } from '@/lib/weather';
+
+export const dynamic = 'force-static';
 
 const BASE_URL = 'https://isthematterhornvisible.com';
 
@@ -15,20 +16,9 @@ function latestContentUpdate(): Date {
   return new Date(Math.max(...times));
 }
 
-async function liveContentUpdate(): Promise<Date> {
-  try {
-    const data = await fetchMatterhornVisibility();
-    const parsed = new Date(data.updatedAt);
-    if (!Number.isNaN(parsed.getTime())) return parsed;
-  } catch {
-    // Telemetry can fail while the sitemap is built. Use the last content edit.
-  }
-  return latestContentUpdate();
-}
-
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const liveModified = await liveContentUpdate();
+export default function sitemap(): MetadataRoute.Sitemap {
   const contentModified = latestContentUpdate();
+  const liveModified = new Date();
   const nonDefaultLocales = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
 
   const baseEntries: MetadataRoute.Sitemap = [

@@ -8,7 +8,6 @@ import { findLocalizedGuideArticle } from '@/lib/i18n/guides';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { openGraphLocale } from '@/lib/i18n/seo';
 
-export const revalidate = 900;
 export const dynamicParams = false;
 
 export function generateStaticParams() {

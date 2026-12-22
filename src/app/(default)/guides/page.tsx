@@ -3,8 +3,6 @@ import type { Metadata } from 'next';
 import { getAlternateUrls } from '@/lib/i18n/config';
 import GuidesIndexView from '@/components/GuidesIndexView';
 
-export const revalidate = 900; // Revalidate live banner every 15 minutes
-
 export const metadata: Metadata = {
   title: 'Matterhorn Field Guides | Viewpoints & Weather in Zermatt',
   description:

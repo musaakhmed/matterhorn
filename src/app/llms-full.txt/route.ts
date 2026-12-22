@@ -10,10 +10,10 @@ import { SITE_URL, SITE_NAME, stripMarkdownLinks } from '@/lib/schema';
 import { evaluateCrossBorderLink } from '@/lib/ski';
 import { getTrainsLiveStatus } from '@/lib/trains';
 
-export const revalidate = 900;
+export const revalidate = 7200;
 
 export async function GET() {
-  const data = await fetchMatterhornVisibility();
+  const data = await fetchMatterhornVisibility(7200);
   const gornergrat = data.viewpoints.gornergrat;
   const glacier = data.viewpoints['glacier-paradise'];
   const border = evaluateCrossBorderLink(data);
@@ -118,7 +118,7 @@ export async function GET() {
     status: 200,
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=300',
+      'Cache-Control': 'public, s-maxage=7200, stale-while-revalidate=900',
     },
   });
 }

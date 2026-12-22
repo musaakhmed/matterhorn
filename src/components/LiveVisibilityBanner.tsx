@@ -2,9 +2,14 @@ import React from 'react';
 import Header from './Header';
 import { fetchMatterhornVisibility } from '@/lib/weather';
 import { getViewpointScoreMap } from '@/lib/viewpoints';
+import type { VisibilityApiResponse } from '@/lib/types';
 
-export default async function LiveVisibilityBanner() {
-  const telemetry = await fetchMatterhornVisibility();
+export default async function LiveVisibilityBanner({
+  telemetry: provided,
+}: {
+  telemetry?: VisibilityApiResponse;
+} = {}) {
+  const telemetry = provided ?? (await fetchMatterhornVisibility());
   const gornergrat = telemetry.viewpoints.gornergrat;
   const glacier = telemetry.viewpoints['glacier-paradise'];
 

@@ -111,7 +111,10 @@ function emptySample(): SummitSample {
   };
 }
 
-async function fetchSummitSample(now: Date): Promise<SummitSample> {
+async function fetchSummitSample(
+  now: Date,
+  revalidateSeconds: number
+): Promise<SummitSample> {
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${MATTERHORN_SUMMIT.latitude}` +
     `&longitude=${MATTERHORN_SUMMIT.longitude}&elevation=${MATTERHORN_SUMMIT.elevation}` +
@@ -119,7 +122,7 @@ async function fetchSummitSample(now: Date): Promise<SummitSample> {
     `&timezone=Europe%2FZurich&forecast_days=2`;
 
   const res = await fetch(url, {
-    next: { revalidate: 900 },
+    next: { revalidate: revalidateSeconds },
     headers: { Accept: 'application/json' },
     signal: AbortSignal.timeout(5000),
   });
@@ -176,9 +179,11 @@ async function fetchSummitSample(now: Date): Promise<SummitSample> {
   };
 }
 
-async function readSchoneggCamera(): Promise<BannerCameraReading> {
+async function readSchoneggCamera(
+  revalidateSeconds: number
+): Promise<BannerCameraReading> {
   const res = await fetch(SCHONEGG_IMAGE, {
-    next: { revalidate: 900 },
+    next: { revalidate: revalidateSeconds },
     headers: {
       Accept: 'image/jpeg',
       'User-Agent':
@@ -211,22 +216,24 @@ function resolveStatus(
   return { status: 'none', reason: 'unavailable' };
 }
 
-export const loadBannerCloud = cache(async (now: Date): Promise<BannerCloudReport> => {
-  const [sampleResult, cameraResult] = await Promise.allSettled([
-    fetchSummitSample(now),
-    readSchoneggCamera(),
-  ]);
+export const loadBannerCloud = cache(
+  async (now: Date, revalidateSeconds = 3600): Promise<BannerCloudReport> => {
+    const [sampleResult, cameraResult] = await Promise.allSettled([
+      fetchSummitSample(now, revalidateSeconds),
+      readSchoneggCamera(revalidateSeconds),
+    ]);
 
-  const sample = sampleResult.status === 'fulfilled' ? sampleResult.value : emptySample();
-  const camera = cameraResult.status === 'fulfilled' ? cameraResult.value : 'unavailable';
-  const { status, reason } = resolveStatus(sample, camera);
+    const sample = sampleResult.status === 'fulfilled' ? sampleResult.value : emptySample();
+    const camera = cameraResult.status === 'fulfilled' ? cameraResult.value : 'unavailable';
+    const { status, reason } = resolveStatus(sample, camera);
 
-  return {
-    ...sample,
-    status,
-    reason,
-    cameraReading: camera,
-    cameraName: SCHONEGG_NAME,
-    cameraUrl: SCHONEGG_PAGE,
-  };
-});
+    return {
+      ...sample,
+      status,
+      reason,
+      cameraReading: camera,
+      cameraName: SCHONEGG_NAME,
+      cameraUrl: SCHONEGG_PAGE,
+    };
+  }
+);

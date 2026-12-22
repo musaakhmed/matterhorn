@@ -618,14 +618,15 @@ async function fetchSingleViewpointForecast(
   now: Date,
   todayDateIso: string,
   currentHour: number,
-  banner: Awaited<ReturnType<typeof loadBannerCloud>>
+  banner: Awaited<ReturnType<typeof loadBannerCloud>>,
+  revalidateSeconds: number
 ): Promise<ViewpointForecastData> {
   let rawData: OpenMeteoHourlyResponse;
   let isFallback = false;
 
   try {
     const res = await fetch(buildOpenMeteoUrl(viewpoint), {
-      next: { revalidate: 900 },
+      next: { revalidate: revalidateSeconds },
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(6000),
     });
@@ -770,10 +771,10 @@ async function fetchSingleViewpointForecast(
 }
 
 export const fetchMatterhornVisibility = cache(
-  async (): Promise<VisibilityApiResponse> => {
+  async (revalidateSeconds = 3600): Promise<VisibilityApiResponse> => {
     const now = new Date();
     const { dateIso, hourNumber, formattedClock } = getSwissClockParts(now);
-    const banner = await loadBannerCloud(now);
+    const banner = await loadBannerCloud(now, revalidateSeconds);
 
     const [gornergratData, glacierParadiseData] = await Promise.all([
       fetchSingleViewpointForecast(
@@ -781,14 +782,16 @@ export const fetchMatterhornVisibility = cache(
         now,
         dateIso,
         hourNumber,
-        banner
+        banner,
+        revalidateSeconds
       ),
       fetchSingleViewpointForecast(
         VIEWPOINTS['glacier-paradise'],
         now,
         dateIso,
         hourNumber,
-        banner
+        banner,
+        revalidateSeconds
       ),
     ]);
 

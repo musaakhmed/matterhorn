@@ -84,9 +84,11 @@ function ViewpointRouteIcon({ slug }: { slug: ViewpointPageSlug }) {
 export default async function ViewpointDetailView({
   slug,
   locale = 'en',
+  revalidateSeconds = 3600,
 }: {
   slug: string;
   locale?: Locale;
+  revalidateSeconds?: number;
 }) {
   const page = getLocalizedViewpointPage(slug as ViewpointPageSlug, locale);
 
@@ -94,7 +96,7 @@ export default async function ViewpointDetailView({
     notFound();
   }
 
-  const telemetry = await fetchMatterhornVisibility();
+  const telemetry = await fetchMatterhornVisibility(revalidateSeconds);
   const activeForecast = getLiveForecastForViewpointPage(page, telemetry);
   const reflectionStatus =
     page.slug === 'riffelsee'
@@ -123,7 +125,7 @@ export default async function ViewpointDetailView({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <LiveVisibilityBanner />
+      <LiveVisibilityBanner telemetry={telemetry} />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
         {/* Breadcrumb, then one even row of viewpoint scores */}

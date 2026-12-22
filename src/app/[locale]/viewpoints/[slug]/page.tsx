@@ -8,7 +8,8 @@ import { getLocalizedViewpointPage } from '@/lib/i18n/viewpoints';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { openGraphLocale } from '@/lib/i18n/seo';
 
-export const revalidate = 900;
+export const revalidate = 10800;
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   const nonDefaultLocales = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
@@ -52,5 +53,5 @@ export default async function LocalizedViewpointDetailPage({
 }) {
   const { locale, slug } = await params;
   if (!isValidLocale(locale)) notFound();
-  return <ViewpointDetailView slug={slug} locale={locale as Locale} />;
+  return <ViewpointDetailView slug={slug} locale={locale as Locale} revalidateSeconds={10800} />;
 }

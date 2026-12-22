@@ -9,8 +9,6 @@ import PartnerWidgetCard, {
 } from '@/components/PartnerWidgetCard';
 import EmbedResizeWrapper from '@/components/EmbedResizeWrapper';
 
-export const revalidate = 900; // Refresh telemetry every 15 minutes
-
 export const metadata: Metadata = {
   title: 'Matterhorn Live Visibility Status Widget | Zermatt (4,478m)',
   description:
@@ -35,7 +33,7 @@ export default async function EmbedWidgetPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const resolvedParams = await searchParams;
-  const data = await fetchMatterhornVisibility();
+  const data = await fetchMatterhornVisibility(1800);
 
   const rawViewpoint = parseFirstString(resolvedParams.viewpoint, 'both');
   const viewpoint: WidgetViewpointOption =

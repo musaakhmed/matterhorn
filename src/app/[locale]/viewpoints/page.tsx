@@ -6,7 +6,7 @@ import { LOCALES, DEFAULT_LOCALE, isValidLocale, getAlternateUrls, Locale } from
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { getSeo, openGraphLocale } from '@/lib/i18n/seo';
 
-export const revalidate = 900;
+export const revalidate = 10800;
 
 export function generateStaticParams() {
   return LOCALES.filter((l) => l !== DEFAULT_LOCALE).map((locale) => ({ locale }));
@@ -47,5 +47,5 @@ export default async function LocalizedViewpointsPage({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-  return <ViewpointsIndexView locale={locale as Locale} />;
+  return <ViewpointsIndexView locale={locale as Locale} revalidateSeconds={10800} />;
 }
