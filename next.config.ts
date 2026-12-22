@@ -44,6 +44,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     inlineCss: true,
+    agentUpgrade: "security",
   },
   async headers() {
     return [
